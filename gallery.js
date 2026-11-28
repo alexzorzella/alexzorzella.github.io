@@ -99,6 +99,9 @@ const DATA = {
 	"codegnat_studios": {title: "Codegnat Studios", date_created: "2026/11/26", description: ""},
 	"bus_stop": {title: "Bus Stop", date_created: "2026/11/26", description: ""},
 	"fnk_banner_drafts": {title: "Fnk Banner Drafts", date_created: "2026/11/26", description: ""},
+	"laura_not_fully_inked": {title: "Laura Not Fully Inked", date_created: "2026/11/28", description: ""},
+	"friday_night_knockout_cast_sketch": {title: "Friday Night Knockout Cast Sketch", date_created: "2026/11/28", description: ""},
+	"cameraman": {title: "Cameraman", date_created: "2026/11/28", description: ""},
 
 }
 
