@@ -556,35 +556,35 @@ if __name__ == "__main__":
 
     ######### panels.html #########
 
-    format_filenames(r".\public\panels")
-    create_thumbnails_for_images_recursively("public/panels")
-    panel_info_tsv = Path("./public/panel_info.tsv")
-    rglob_cards_into_tsv(source=Path("./public/panels"), csv_path=panel_info_tsv)
-    spring_clean("./public/panels")
-
-    panel_image_data: list[ImageElementData] = get_image_element_data(
-        tsv_path=panel_info_tsv,
-        image_root_dir=Path("./public/panels/"),
-        info_root_dir=Path("./public/panel_info/"),
-        linked_page_dir="panel_pages",
-        li_class="tile"
-    )
-
-    populate_individual_pages(
-        image_elements=panel_image_data,
-        page_template_path=Path("./artwork_page.template.html"),
-        output_dir_path=Path("./panel_pages/"),
-        raw_image=True
-    )
-
-    populate_template(
-        cards=panel_image_data,
-        output_template_filename="panels.template.html",
-        output_filename="panels.html",
-        image_sources_directory_name="public/panels",
-        ul_class="tilelist",
-        order=Order.BY_PATH
-    )
+    # format_filenames(r".\public\panels")
+    # create_thumbnails_for_images_recursively("public/panels")
+    # panel_info_tsv = Path("./public/panel_info.tsv")
+    # rglob_cards_into_tsv(source=Path("./public/panels"), csv_path=panel_info_tsv)
+    # spring_clean("./public/panels")
+    #
+    # panel_image_data: list[ImageElementData] = get_image_element_data(
+    #     tsv_path=panel_info_tsv,
+    #     image_root_dir=Path("./public/panels/"),
+    #     info_root_dir=Path("./public/panel_info/"),
+    #     linked_page_dir="panel_pages",
+    #     li_class="tile"
+    # )
+    #
+    # populate_individual_pages(
+    #     image_elements=panel_image_data,
+    #     page_template_path=Path("./artwork_page.template.html"),
+    #     output_dir_path=Path("./panel_pages/"),
+    #     raw_image=True
+    # )
+    #
+    # populate_template(
+    #     cards=panel_image_data,
+    #     output_template_filename="panels.template.html",
+    #     output_filename="panels.html",
+    #     image_sources_directory_name="public/panels",
+    #     ul_class="tilelist",
+    #     order=Order.BY_PATH
+    # )
 
     ##############################
 

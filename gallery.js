@@ -103,6 +103,14 @@ const DATA = {
 	"friday_night_knockout_cast_sketch": {title: "Friday Night Knockout Cast Sketch", date_created: "2026/11/28", description: ""},
 	"cameraman": {title: "Cameraman", date_created: "2026/11/28", description: ""},
 	"azusa": {title: "Azusa", date_created: "2026/11/28", description: ""},
+	"7_responsibility": {title: "7 Responsibility", date_created: "2026/11/25", description: ""},
+	"6_banana_bread_0": {title: "6 Banana Bread 0", date_created: "2026/11/25", description: ""},
+	"5_robotics": {title: "5 Robotics", date_created: "2026/11/25", description: ""},
+	"4_planning": {title: "4 Planning", date_created: "2026/11/25", description: ""},
+	"3_common_interest": {title: "3 Common Interest", date_created: "2026/11/25", description: ""},
+	"2_huh": {title: "2 Huh", date_created: "2026/11/25", description: ""},
+	"1_hitboxes": {title: "1 Hitboxes", date_created: "2026/11/25", description: ""},
+	"0_whole_foods": {title: "0 Whole Foods", date_created: "2026/11/25", description: ""},
 
 }
 
