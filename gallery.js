@@ -102,6 +102,7 @@ const DATA = {
 	"laura_not_fully_inked": {title: "Laura Not Fully Inked", date_created: "2026/11/28", description: ""},
 	"friday_night_knockout_cast_sketch": {title: "Friday Night Knockout Cast Sketch", date_created: "2026/11/28", description: ""},
 	"cameraman": {title: "Cameraman", date_created: "2026/11/28", description: ""},
+	"azusa": {title: "Azusa", date_created: "2026/11/28", description: ""},
 
 }
 
