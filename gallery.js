@@ -111,6 +111,7 @@ const DATA = {
 	"2_huh": {title: "2 Huh", date_created: "2026/11/25", description: ""},
 	"1_hitboxes": {title: "1 Hitboxes", date_created: "2026/11/25", description: ""},
 	"0_whole_foods": {title: "0 Whole Foods", date_created: "2026/11/25", description: ""},
+	"azusa_smiling": {title: "Azusa Smiling", date_created: "2026/11/28", description: ""},
 
 }
 
