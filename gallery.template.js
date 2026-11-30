@@ -86,7 +86,6 @@ function main() {
 
     controls.zoomToCursor = true;
 
-
     // controls.maxPolarAngle = Math.PI / 2;
 
     const initial_camera_y = 1;
