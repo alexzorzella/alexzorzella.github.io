@@ -6,6 +6,8 @@ import itertools
 import os
 from pathlib import Path
 
+from hashlib import sha256
+
 from PIL import Image
 from multiprocessing import Pool
 
@@ -348,6 +350,11 @@ def get_image_element_data(
         article_path = card_stem_to_info.get(stem)
         article_paragraphs = []
 
+        hash = 0
+
+        with open(asset_path, "rb") as image_file:
+            hash = sha256(image_file.read()).hexdigest()[0:5]
+
         if article_path is not None:
             article_paragraphs = article_path.read_text().strip().splitlines()
 
@@ -374,7 +381,8 @@ def get_image_element_data(
             creation_date=datetime.datetime.strptime(created_at_str, "%Y/%m/%d"),
             article_paragraphs=article_paragraphs,
             linked_page=linked_pages[stem],
-            li_class=li_class)
+            li_class=li_class,
+            hash=hash)
 
         image_elements.append(image_element)
 
