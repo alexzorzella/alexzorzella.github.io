@@ -20,15 +20,15 @@ def tsv_to_image_data(tsv_path: Path) -> dict[str, ImageData]:
         tsv_lines = tsv_path.read_text(encoding='utf-8').splitlines()
         tsv_reader = csv.reader(tsv_lines, delimiter="\t")
 
-        for data in tsv_reader:
+        for data in list(tsv_reader)[1:]:
             hash: str = data[0] if len(data) >= 1 else ""
             relative_filepath: Path = Path(data[1]) if len(data) >= 2 else Path("")
             name: str = data[2] if len(data) >= 3 else ""
             date_created: str = data[3] if len(data) >= 4 else ""
             description: str = data[4] if len(data) >= 5 else ""
             alt_text: str = data[5] if len(data) >= 6 else ""
-            skip: bool = data[6].lower() == "n" if len(data) >= 7 else False
-            height: float = float(data[7]) if len(data) >= 8 else 1.0
+            height: float = float(data[6]) if len(data) >= 8 and data[6] != '' else 1.0
+            skip: bool = data[7].lower() == "n" if len(data) >= 7 else False
 
             image_data: ImageData = ImageData(hash=hash, relative_filepath=relative_filepath, name=name, date_created=date_created, description=description, alt_text=alt_text, skip=skip, height=height)
 
@@ -53,7 +53,7 @@ def deprecated_tsv_to_image_data(image_parent_path: Path, tsv_path: Path) -> dic
         tsv_lines = tsv_path.read_text(encoding='utf-8').splitlines()
         tsv_reader = csv.reader(tsv_lines, delimiter="\t")
 
-        for data in tsv_reader:
+        for data in list(tsv_reader)[1:]:
             id: str = data[0] if len(data) >= 1 else ""
 
             if id not in file_map:
@@ -95,7 +95,7 @@ def rglob_cards_into_tsv(source: Path, tsv_path: Path):
     files.sort(key=os.path.getctime)
     files.reverse()
 
-    image_data = tsv_to_image_data(tsv_path)
+    image_data_entries: dict[str, ImageData] = tsv_to_image_data(tsv_path)
 
     new_entries: dict[str, ImageData] = {}
 
@@ -110,7 +110,7 @@ def rglob_cards_into_tsv(source: Path, tsv_path: Path):
 
         shortened_hash = hash[0:5]
 
-        if shortened_hash in image_data:
+        if shortened_hash in image_data_entries.keys():
             continue
 
         date_created = datetime.fromtimestamp(os.path.getctime(file)).strftime("%Y/%m/%d")

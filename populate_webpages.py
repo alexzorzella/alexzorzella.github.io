@@ -436,7 +436,7 @@ def populate_gallery_file(
     image_data = tsv_to_image_data(tsv_path)
 
     for _, data in image_data.items():
-        final_data_entries += f'\t{data.render_to_js()}\n'
+        final_data_entries += f'\t{data.render_to_js()},\n'
 
     print(f"{Fore.GREEN}Rendered {Fore.CYAN}{len(image_data.items())}{Fore.GREEN} image data entries as Javascript data entries!{Style.RESET_ALL}")
 
