@@ -158,7 +158,7 @@ function onWindowResize(camera, renderer) {
 
 async function createFramedPiece(scene, artwork_src, scale=2, inner_border=0.25, frame_border=0.1) {
     const query = artwork_src.split("/");
-    const artwork_reference_id = query[query.length - 1].replace('.png','');
+    const artwork_reference_id = query[query.length - 1] // .replace('.png','');
 
     const loader = new THREE.TextureLoader();
 
@@ -166,7 +166,7 @@ async function createFramedPiece(scene, artwork_src, scale=2, inner_border=0.25,
 
     const [artwork_texture, _] = await Promise.all([
             new Promise( (resolve, reject) => {
-            const texture = loader.load(artwork_src, () => { resolve(texture) })
+            const texture = loader.load(DATA[artwork_reference_id].relative_filepath, () => { resolve(texture) })
         }),
         font.load()
     ])
