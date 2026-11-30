@@ -12,7 +12,7 @@ from multiprocessing import Pool
 from assetwiththumbnail import AssetWithThumbnail
 from baklava import is_null_or_whitespace
 from format_filenames import format_filenames
-from imageelementdata import ImageElementData
+from image_data import ImageData
 from order import Order
 from rglob_util import rglob_cards_into_tsv, tsv_to_image_data
 from spring_cleaning import spring_clean
@@ -57,7 +57,7 @@ def get_thumbnail_and_asset_paths(
     return thumbnail_path, asset_path
 
 def populate_template(
-        cards: list[ImageElementData],
+        image_data: list[ImageData],
         output_template_filename: str,
         output_filename: str,
         image_sources_directory_name: str,
@@ -125,17 +125,17 @@ def populate_template(
     if order == Order.BY_DATE:
         image_filepaths.reverse()
 
-    final_card_selection: list[ImageElementData] = []
+    final_card_selection: list[ImageData] = []
 
     for image_filepath in image_filepaths:
-        card = get_card_by_id(cards=cards, card_id=Path(image_filepath).stem)
+        card = get_card_by_id(cards=image_data, card_id=Path(image_filepath).stem)
 
         if card is not None:
             final_card_selection.append(card)
 
     match order:
         case Order.BY_NAME:
-            key = lambda item: str(item.id)
+            key = lambda item: str(item.hash)
         case Order.BY_PATH:
             key = lambda item: str(item.front.raw_asset_path)
         case Order.BY_DATE:
@@ -150,11 +150,11 @@ def populate_template(
 
     print(f"{Fore.GREEN}Populated {len(final_card_selection)} {output_template_path.stem} with images from {image_sources_directory_name}{Style.RESET_ALL}")
 
-def get_card_by_id(cards: list[ImageElementData], card_id: str):
-    return next((card for card in cards if card.id == card_id), None)
+def get_card_by_id(cards: list[ImageData], card_id: str):
+    return next((card for card in cards if card.hash == card_id), None)
 
 def render_and_write_to_template(
-        cards: list[ImageElementData],
+        cards: list[ImageData],
         output_template_path: Path,
         output_filepath: Path,
         ul_class: str | None = None):
@@ -165,7 +165,7 @@ def render_and_write_to_template(
     code_gen += f"<ul{ul_class_name}>\n"
 
     for card in cards:
-        code_gen += card.render() + "\n"
+        code_gen += card.render_to_html() + "\n"
 
     code_gen += "</ul>\n"
 
@@ -219,7 +219,7 @@ def create_thumbnails_for_images_recursively(
 def create_page_for_subdirectory_in_directory(
         parent_directory: str,
         output_template_filename: str,
-        cards: list[ImageElementData],
+        cards: list[ImageData],
         output_to_directory: str | None = None,
         thumbnail_dir: str | None = None,
         ul_class: str | None = None,
@@ -240,7 +240,7 @@ def create_page_for_subdirectory_in_directory(
             output_filename = f"{output_to_directory}/{output_filename}"
 
         populate_template(
-            cards=cards,
+            image_data=cards,
             output_template_filename=output_template_filename,
             output_filename=output_filename,
             image_sources_directory_name=image_sources_directory_name,
@@ -254,12 +254,12 @@ def create_page_for_subdirectory_in_directory(
 
     print(f"{Fore.LIGHTBLUE_EX}Processed {directories_processed} directories{Style.RESET_ALL}")
 
-def populate_individual_pages(image_elements: list[ImageElementData], page_template_path: Path, output_dir_path: Path, raw_image: bool = False):
+def populate_individual_pages(image_elements: list[ImageData], page_template_path: Path, output_dir_path: Path, raw_image: bool = False):
     for image_element in image_elements:
         render_and_write_individual_mtg_page(
             image_element=image_element,
             card_template_path=page_template_path,
-            output_file_path=output_dir_path / (image_element.id + ".html"),
+            output_file_path=output_dir_path / (image_element.hash + ".html"),
             raw_image=raw_image)
 
 def get_image_element_data(
@@ -267,7 +267,7 @@ def get_image_element_data(
         linked_page_dir: str,
         info_root_dir: Path | None = None,
         tsv_path: Path | None = None,
-        li_class: str | None = None) -> list[ImageElementData]:
+        li_class: str | None = None) -> list[ImageData]:
     # Find the thumbnails
     card_stem_to_thumbnail_path: dict[str, Path] = {}
     for file in image_root_dir.rglob("*.webp"):
@@ -324,7 +324,7 @@ def get_image_element_data(
             tsv_data[stem] = (name, created_at_str, commentary)
 
     # Create entries for the image elements
-    image_elements: list[ImageElementData] = []
+    image_elements: list[ImageData] = []
 
     for stem, asset_path in card_stem_to_asset_path.items():
         if "_back_" in stem:
@@ -366,8 +366,8 @@ def get_image_element_data(
                 asset_path=back_asset,
                 commentary=commentary)
 
-        image_element = ImageElementData(
-            id=stem,
+        image_element = ImageData(
+            hash=stem,
             name=name,
             front=front,
             back=back,
@@ -382,16 +382,16 @@ def get_image_element_data(
 
     return image_elements
 
-def render_and_write_individual_mtg_page(image_element: ImageElementData, card_template_path: Path, output_file_path: Path, raw_image: bool = False):
+def render_and_write_individual_mtg_page(image_element: ImageData, card_template_path: Path, output_file_path: Path, raw_image: bool = False):
     with open(card_template_path, "r") as file:
         template = file.read()
 
         name = image_element.name
-        id = image_element.id
+        id = image_element.hash
         thumbnail = image_element.get_front_thumbnail()
         commentary = image_element.get_front_commentary()
 
-        rendered_card: str = image_element.render(link_to_raw_asset=True, raw_image=raw_image)
+        rendered_card: str = image_element.render_to_html(link_to_raw_asset=True, raw_image=raw_image)
 
         content = "\n".join([create_element("p", {}, [paragraph]) for paragraph in image_element.article_paragraphs])
 
@@ -460,14 +460,14 @@ if __name__ == "__main__":
 
     spring_clean("./public/mtg/")
 
-    cards: list[ImageElementData] = get_image_element_data(
+    cards: list[ImageData] = get_image_element_data(
         tsv_path=card_info_tsv,
         image_root_dir=Path("./public/mtg/"),
         linked_page_dir="dedicated_mtg_cards",
         info_root_dir=Path("./public/mtg_card_info/")
     )
 
-    collections: list[ImageElementData] = get_image_element_data(
+    collections: list[ImageData] = get_image_element_data(
         tsv_path=card_info_tsv,
         image_root_dir=Path("./public/universes_beyond_logos/"),
         linked_page_dir="mtg_card_pages",
@@ -503,7 +503,7 @@ if __name__ == "__main__":
 
     # Search page
     populate_template(
-        cards=cards,
+        image_data=cards,
         output_template_filename="mtg_search.template.html",
         output_filename="mtg_search.html",
         image_sources_directory_name="public/mtg",
@@ -521,7 +521,7 @@ if __name__ == "__main__":
     art_info_tsv = Path("./public/artinfo.tsv")
     rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
 
-    artwork_image_data: list[ImageElementData] = get_image_element_data(
+    artwork_image_data: list[ImageData] = get_image_element_data(
         tsv_path=art_info_tsv,
         image_root_dir=Path("./public/art/"),
         info_root_dir=Path("./public/art_info/"),
@@ -538,7 +538,7 @@ if __name__ == "__main__":
     )
 
     populate_template(
-        cards=artwork_image_data,
+        image_data=artwork_image_data,
         output_template_filename="index.template.html",
         output_filename="index.html",
         image_sources_directory_name="public/art",
@@ -556,7 +556,7 @@ if __name__ == "__main__":
     # rglob_cards_into_tsv(source=Path("./public/panels"), csv_path=panel_info_tsv)
     # spring_clean("./public/panels")
     #
-    # panel_image_data: list[ImageElementData] = get_image_element_data(
+    # panel_image_data: list[ImageData] = get_image_element_data(
     #     tsv_path=panel_info_tsv,
     #     image_root_dir=Path("./public/panels/"),
     #     info_root_dir=Path("./public/panel_info/"),
