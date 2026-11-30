@@ -14,7 +14,7 @@ from baklava import is_null_or_whitespace
 from format_filenames import format_filenames
 from imageelementdata import ImageElementData
 from order import Order
-from rglob_util import rglob_cards_into_tsv
+from rglob_util import rglob_cards_into_tsv, tsv_to_image_data
 from spring_cleaning import spring_clean
 
 from colorama import Fore, Style
@@ -433,22 +433,12 @@ def populate_gallery_file(
 
     print(f"{Fore.GREEN}Converting data in {tsv_path} from tsv to js...{Style.RESET_ALL}")
 
-    tsv_lines = tsv_path.read_text(encoding='utf-8').splitlines()
-    tsv_reader = csv.reader(tsv_lines, delimiter="\t")
+    image_data = tsv_to_image_data(tsv_path)
 
-    total_lines_read = 0
+    for _, data in image_data.items():
+        final_data_entries += f'\t{data.render_to_js()}\n'
 
-    for entry in list(tsv_reader)[1:]:
-        reference: str = entry[0]
-        title: str = entry[1] if len(entry) >= 2 else "untitled"
-        date_created: str = entry[2] if len(entry) >= 3 else "????/??/??"
-        description: str = entry[3] if len(entry) >= 4 else "nodesc"
-
-        final_data_entries += f'\t"{reference}": {{title: "{title}", date_created: "{date_created}", description: "{description}"}},\n'
-
-        total_lines_read += 1
-
-    print(f"{Fore.GREEN}Converted {Fore.CYAN}{total_lines_read}{Fore.GREEN} tsv entries!{Style.RESET_ALL}")
+    print(f"{Fore.GREEN}Rendered {Fore.CYAN}{len(image_data.items())}{Fore.GREEN} image data entries as Javascript data entries!{Style.RESET_ALL}")
 
     with open(gallery_template_path, "r") as file:
         template = file.read()
@@ -466,7 +456,7 @@ if __name__ == "__main__":
     create_thumbnails_for_images_recursively("public/universes_beyond_logos")
 
     card_info_tsv = Path("./public/cardinfo.tsv")
-    rglob_cards_into_tsv(source=Path("./public/mtg"), csv_path=card_info_tsv)
+    rglob_cards_into_tsv(source=Path("./public/mtg"), tsv_path=card_info_tsv)
 
     spring_clean("./public/mtg/")
 
@@ -529,7 +519,7 @@ if __name__ == "__main__":
     create_thumbnails_for_images_recursively("public/art")
 
     art_info_tsv = Path("./public/artinfo.tsv")
-    rglob_cards_into_tsv(source=Path("./public/art"), csv_path=art_info_tsv)
+    rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
 
     artwork_image_data: list[ImageElementData] = get_image_element_data(
         tsv_path=art_info_tsv,
