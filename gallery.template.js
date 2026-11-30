@@ -113,9 +113,29 @@ function main() {
 
     const url = new URL(window.location.href);
     const initial_query = url.searchParams.get("q");
+    const decoded_query = decodeURIComponent(initial_query)
+    const query = decoded_query.split("/")
+    const artwork_reference_id = query[query.length - 1]
 
-    if(initial_query != null) {
-        createFramedPiece(scene, decodeURIComponent(initial_query))
+    if(initial_query != null && DATA[artwork_reference_id] !== undefined) {
+        createFramedPiece(scene, artwork_reference_id)
+    }
+
+    if(artwork_reference_id === "write_in") {
+       const loader = new GLTFLoader();
+
+        loader.load( '/resources/models/folding_table.glb', function ( gltf ) {
+
+          scene.add( gltf.scene );
+
+          gltf.scene.scale.set(2.5, 2.5, 2.5)
+          gltf.scene.position.set(0, -2.0, -1.5)
+
+        }, undefined, function ( error ) {
+
+          console.error( error );
+
+        } );
     }
 
     // const floor_geometry = new THREE.BoxGeometry(10, 0.5, 10);
@@ -156,10 +176,7 @@ function onWindowResize(camera, renderer) {
     renderer.setSize( window.innerWidth, window.innerHeight );
 }
 
-async function createFramedPiece(scene, artwork_src, scale=2, inner_border=0.25, frame_border=0.1) {
-    const query = artwork_src.split("/");
-    const artwork_reference_id = query[query.length - 1] // .replace('.png','');
-
+async function createFramedPiece(scene, artwork_reference_id, scale=2, inner_border=0.25, frame_border=0.1) {
     const loader = new THREE.TextureLoader();
 
     const font = new FontFace("imperial", "url(/public/fonts/imperial.woff2)")

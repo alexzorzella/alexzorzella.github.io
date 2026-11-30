@@ -460,38 +460,38 @@ def populate_gallery_file(
             print(f"{Fore.GREEN}Wrote data to {Fore.CYAN}{gallery_output_path}{Fore.GREEN}!{Style.RESET_ALL}")
 
 if __name__ == "__main__":
-    format_filenames(r".\public\mtg")
+    # format_filenames(r".\public\mtg")
+    #
+    # create_thumbnails_for_images_recursively("public/mtg")
+    # create_thumbnails_for_images_recursively("public/universes_beyond_logos")
+    #
+    # card_info_tsv = Path("./public/cardinfo.tsv")
+    # rglob_cards_into_tsv(source=Path("./public/mtg"), tsv_path=card_info_tsv)
+    #
+    # spring_clean("./public/mtg/")
+    #
+    # cards: list[ImageElementData] = get_image_element_data(
+    #     tsv_path=card_info_tsv,
+    #     image_root_dir=Path("./public/mtg/"),
+    #     linked_page_dir="dedicated_mtg_cards",
+    #     info_root_dir=Path("./public/mtg_card_info/")
+    # )
+    #
+    # collections: list[ImageElementData] = get_image_element_data(
+    #     tsv_path=card_info_tsv,
+    #     image_root_dir=Path("./public/universes_beyond_logos/"),
+    #     linked_page_dir="mtg_card_pages",
+    #     info_root_dir=Path("./public/mtg_card_info/"),
+    #     li_class="real-size-tile"
+    # )
+    #
+    # Individual pages
 
-    create_thumbnails_for_images_recursively("public/mtg")
-    create_thumbnails_for_images_recursively("public/universes_beyond_logos")
-
-    card_info_tsv = Path("./public/cardinfo.tsv")
-    rglob_cards_into_tsv(source=Path("./public/mtg"), tsv_path=card_info_tsv)
-
-    spring_clean("./public/mtg/")
-
-    cards: list[ImageElementData] = get_image_element_data(
-        tsv_path=card_info_tsv,
-        image_root_dir=Path("./public/mtg/"),
-        linked_page_dir="dedicated_mtg_cards",
-        info_root_dir=Path("./public/mtg_card_info/")
-    )
-
-    collections: list[ImageElementData] = get_image_element_data(
-        tsv_path=card_info_tsv,
-        image_root_dir=Path("./public/universes_beyond_logos/"),
-        linked_page_dir="mtg_card_pages",
-        info_root_dir=Path("./public/mtg_card_info/"),
-        li_class="real-size-tile"
-    )
-
-    # # Individual pages
-
-    populate_individual_pages(
-        image_elements=cards,
-        page_template_path=Path("./mtg_card_page.template.html"),
-        output_dir_path=Path("./dedicated_mtg_cards/")
-    )
+    # populate_individual_pages(
+    #     image_elements=cards,
+    #     page_template_path=Path("./mtg_card_page.template.html"),
+    #     output_dir_path=Path("./dedicated_mtg_cards/")
+    # )
 
     # Main grid
     # populate_template(
@@ -503,59 +503,59 @@ if __name__ == "__main__":
     # )
 
     # Subpages
-    create_page_for_subdirectory_in_directory(
-        cards = cards,
-        parent_directory="public/mtg",
-        output_template_filename="mtg_cards.template.html",
-        output_to_directory="mtg_card_pages",
-        thumbnail_dir="/public/mtg/thumbnails"
-    )
+    # create_page_for_subdirectory_in_directory(
+    #     cards = cards,
+    #     parent_directory="public/mtg",
+    #     output_template_filename="mtg_cards.template.html",
+    #     output_to_directory="mtg_card_pages",
+    #     thumbnail_dir="/public/mtg/thumbnails"
+    # )
 
     # Search page
-    populate_template(
-        cards=cards,
-        output_template_filename="mtg_search.template.html",
-        output_filename="mtg_search.html",
-        image_sources_directory_name="public/mtg",
-        glob_recursively=True,
-        order=Order.BY_DATE,
-        link_to_raw_assets=True
-    )
-
+    # populate_template(
+    #     cards=cards,
+    #     output_template_filename="mtg_search.template.html",
+    #     output_filename="mtg_search.html",
+    #     image_sources_directory_name="public/mtg",
+    #     glob_recursively=True,
+    #     order=Order.BY_DATE,
+    #     link_to_raw_assets=True
+    # )
+    #
 
     # format_filenames(r".\public\mtg")
-
+    #
     ######### index.html #########
-
-    create_thumbnails_for_images_recursively("public/art")
-
-    art_info_tsv = Path("./public/artinfo.tsv")
-    rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
-
-    artwork_image_data: list[ImageElementData] = get_image_element_data(
-        tsv_path=art_info_tsv,
-        image_root_dir=Path("./public/art/"),
-        info_root_dir=Path("./public/art_info/"),
-        linked_page_dir="art_pages",
-        li_class="tile"
-    )
+    #
+    # create_thumbnails_for_images_recursively("public/art")
+    #
+    # art_info_tsv = Path("./public/artinfo.tsv")
+    # rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
+    #
+    # artwork_image_data: list[ImageElementData] = get_image_element_data(
+    #     tsv_path=art_info_tsv,
+    #     image_root_dir=Path("./public/art/"),
+    #     info_root_dir=Path("./public/art_info/"),
+    #     linked_page_dir="art_pages",
+    #     li_class="tile"
+    # )
 
     # Individual pages for artworks
-    populate_individual_pages(
-        image_elements=artwork_image_data,
-        page_template_path=Path("./artwork_page.template.html"),
-        output_dir_path=Path("./art_pages/"),
-        raw_image=True
-    )
+    # populate_individual_pages(
+    #     image_elements=artwork_image_data,
+    #     page_template_path=Path("./artwork_page.template.html"),
+    #     output_dir_path=Path("./art_pages/"),
+    #     raw_image=True
+    # )
 
-    populate_template(
-        cards=artwork_image_data,
-        output_template_filename="index.template.html",
-        output_filename="index.html",
-        image_sources_directory_name="public/art",
-        ul_class="tilelist",
-        order=Order.BY_PATH
-    )
+    # populate_template(
+    #     cards=artwork_image_data,
+    #     output_template_filename="index.template.html",
+    #     output_filename="index.html",
+    #     image_sources_directory_name="public/art",
+    #     ul_class="tilelist",
+    #     order=Order.BY_PATH
+    # )
 
     populate_gallery_file()
 
