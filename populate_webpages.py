@@ -66,7 +66,8 @@ def populate_template(
         order: Order = Order.BY_NAME,
         thumbnail_dir: str | None = None,
         ul_class: str | None = None,
-        glob_recursively: bool = False
+        glob_recursively: bool = False,
+        link_to_raw_assets: bool = False
 ):
     """Creates a populated HTML file given a template, output, and a local directory of images"""
 
@@ -148,7 +149,7 @@ def populate_template(
     if order == Order.BY_DATE:
         final_card_selection.reverse()
 
-    render_and_write_to_template(cards=final_card_selection, output_template_path=output_template_path, output_filepath=output_filepath, ul_class=ul_class)
+    render_and_write_to_template(cards=final_card_selection, output_template_path=output_template_path, output_filepath=output_filepath, ul_class=ul_class, link_to_raw_assets=link_to_raw_assets)
 
     print(f"{Fore.GREEN}Populated {len(final_card_selection)} {output_template_path.stem} with images from {image_sources_directory_name}{Style.RESET_ALL}")
 
@@ -159,7 +160,8 @@ def render_and_write_to_template(
         cards: list[ImageElementData],
         output_template_path: Path,
         output_filepath: Path,
-        ul_class: str | None = None):
+        ul_class: str | None = None,
+        link_to_raw_assets: bool = False):
     ul_class_name = "" if ul_class is None else f' class="{ul_class}"'
 
     code_gen = ""
@@ -167,7 +169,7 @@ def render_and_write_to_template(
     code_gen += f"<ul{ul_class_name}>\n"
 
     for card in cards:
-        code_gen += card.render() + "\n"
+        code_gen += card.render(link_to_raw_asset=link_to_raw_assets) + "\n"
 
     code_gen += "</ul>\n"
 
@@ -516,7 +518,8 @@ if __name__ == "__main__":
         output_filename="mtg_search.html",
         image_sources_directory_name="public/mtg",
         glob_recursively=True,
-        order=Order.BY_DATE
+        order=Order.BY_DATE,
+        link_to_raw_assets=True
     )
 
 
