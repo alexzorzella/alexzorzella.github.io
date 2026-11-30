@@ -12,6 +12,9 @@ class ImageData():
     skip: bool
     height: float
 
+    def get_shortened_hash(self):
+        return self.hash[0:5]
+
     def render_to_tsv(self):
         return f"{self.hash[0:5]}\t{self.relative_filepath}\t{self.name}\t{self.date_created}\t{self.description}\t{self.alt_text}\t{"y" if self.skip else ""}\t{self.height}"
 

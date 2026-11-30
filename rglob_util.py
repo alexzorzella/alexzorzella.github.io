@@ -73,7 +73,7 @@ def deprecated_tsv_to_image_data(image_parent_path: Path, tsv_path: Path) -> dic
 
             image_data: ImageData = ImageData(hash=hash, relative_filepath=relative_filepath, name=name, date_created=approx_date, description=commentary, alt_text="", skip=False, height=1.0)
 
-            result[hash] = image_data
+            result[image_data.get_shortened_hash()] = image_data
 
     return result
 
@@ -108,7 +108,9 @@ def rglob_cards_into_tsv(source: Path, tsv_path: Path):
         with open(filepath, "rb") as image_file:
             hash = sha256(image_file.read()).hexdigest()
 
-        if hash in image_data:
+        shortened_hash = hash[0:5]
+
+        if shortened_hash in image_data:
             continue
 
         date_created = datetime.fromtimestamp(os.path.getctime(file)).strftime("%Y/%m/%d")
@@ -124,19 +126,19 @@ def rglob_cards_into_tsv(source: Path, tsv_path: Path):
 
         image_data = ImageData(hash=hash, relative_filepath=relative_filepath, name=name, date_created=date_created, description="", alt_text="", skip=False, height=height)
 
-        new_entries[hash] = image_data
+        new_entries[image_data.get_shortened_hash()] = image_data
 
     append_image_data_to_tsv(tsv_path, new_entries)
 
 def update_deprecated_tsv(image_folder: Path, deprecated_tsv_path: Path, new_tsv_path: Path):
-    image_data = deprecated_tsv_to_image_data(deprecated_tsv_path, image_folder)
+    image_data = deprecated_tsv_to_image_data(image_folder, deprecated_tsv_path)
     append_image_data_to_tsv(new_tsv_path, image_data)
 
 def update_deprecated_art_tsv():
     update_deprecated_tsv(
         image_folder=Path("./public/art"),
         deprecated_tsv_path=Path("./public/artinfo_deprecated.tsv"),
-        new_tsv_path=Path(".public/artinfo.tsv")
+        new_tsv_path=Path("./public/artinfo.tsv")
     )
 
 if __name__ == "__main__":
