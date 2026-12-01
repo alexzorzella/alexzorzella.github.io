@@ -118,7 +118,8 @@ function main() {
     const artwork_reference_id = query[query.length - 1]
 
     if(initial_query != null && DATA[artwork_reference_id] !== undefined) {
-        createFramedPiece(scene, artwork_reference_id)
+        const height = DATA[artwork_reference_id].height
+        createFramedPiece(scene, artwork_reference_id, height)
     }
 
     if(artwork_reference_id === "write_in") {
@@ -176,7 +177,7 @@ function onWindowResize(camera, renderer) {
     renderer.setSize( window.innerWidth, window.innerHeight );
 }
 
-async function createFramedPiece(scene, artwork_reference_id, scale=2, inner_border=0.25, frame_border=0.1) {
+async function createFramedPiece(scene, artwork_reference_id, height, inner_border=0.25, frame_border=0.1) {
     const loader = new THREE.TextureLoader();
 
     const font = new FontFace("imperial", "url(/public/fonts/imperial.woff2)")
@@ -188,11 +189,24 @@ async function createFramedPiece(scene, artwork_reference_id, scale=2, inner_bor
         font.load()
     ])
 
-    const width = artwork_texture.width;
-    const height = artwork_texture.height;
-    const aspect_ratio = width / height;
-    const final_width = scale * aspect_ratio;
-    const final_height = scale;
+    const texture_width = artwork_texture.width;
+    const texture_height = artwork_texture.height;
+
+    console.log(height)
+
+    if(height < 0) {
+        height = texture_width > texture_height ? 21.59 : 27.94
+    }
+
+    console.log(height)
+
+    height /= 20
+
+    console.log(height)
+
+    const aspect_ratio = texture_width / texture_height;
+    const final_width = height * aspect_ratio;
+    const final_height = height;
 
     const artwork_geometry = new THREE.PlaneGeometry(final_width, final_height);
     const artwork_material = new THREE.MeshBasicMaterial({ map: artwork_texture });

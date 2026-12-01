@@ -27,8 +27,8 @@ def tsv_to_image_data(tsv_path: Path) -> dict[str, ImageData]:
             date_created: str = data[3] if len(data) >= 4 else ""
             description: str = data[4] if len(data) >= 5 else ""
             alt_text: str = data[5] if len(data) >= 6 else ""
-            height: float = float(data[6]) if len(data) >= 8 and data[6] != '' else 1.0
-            skip: bool = data[7].lower() == "n" if len(data) >= 7 else False
+            height: float = float(data[6]) if len(data) >= 7 and data[6] != '' else 1.0
+            skip: bool = data[7].lower() == "n" if len(data) >= 8 else False
 
             image_data: ImageData = ImageData(hash=hash, relative_filepath=relative_filepath, name=name, date_created=date_created, description=description, alt_text=alt_text, skip=skip, height=height)
 
