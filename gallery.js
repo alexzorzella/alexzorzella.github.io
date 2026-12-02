@@ -360,6 +360,8 @@ async function createFramedPiece(scene, artwork_reference_id, height, inner_bord
     // const glass_material = new THREE.MeshPhysicalMaterial({ roughness: 0, transmission: 1, thickness: 0 });
     // const glass = createObject(scene, null, null, frame_width, frame_height, 0.025, 0, 0, 0.1, frame, glass_material);
     // glass.material.set(glass_material);
+    //
+    // frame.add(glass)
 }
 
 function createObject(
