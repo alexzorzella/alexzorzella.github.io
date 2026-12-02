@@ -102,6 +102,7 @@ const DATA = {
 	"ecf52": {relative_filepath: "public/art/15_panels/1_hitboxes.png", title: "1 Hitboxes", date_created: "2026/11/25", description: "", alt_text: "", skip: false, height: -1.0},
 	"5bca7": {relative_filepath: "public/art/15_panels/0_whole_foods.png", title: "0 Whole Foods", date_created: "2026/11/25", description: "", alt_text: "", skip: false, height: -1.0},
 	"9b8d2": {relative_filepath: "public/art/12_black_and_white_paper/azusa_smiling.png", title: "Azusa Smiling", date_created: "2026/11/28", description: "", alt_text: "", skip: false, height: -1.0},
+	"10449": {relative_filepath: "public/art/30_whiteboard/conversation_starting.png", title: "Conversation Starting", date_created: "2026/12/02", description: "", alt_text: "", skip: false, height: 1.0},
 
 }
 
