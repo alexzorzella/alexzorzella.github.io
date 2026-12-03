@@ -103,6 +103,8 @@ const DATA = {
 	"5bca7": {relative_filepath: "public/art/15_panels/0_whole_foods.png", title: "0 Whole Foods", date_created: "2026/11/25", description: "", alt_text: "", skip: false, height: -1.0},
 	"9b8d2": {relative_filepath: "public/art/12_black_and_white_paper/azusa_smiling.png", title: "Azusa Smiling", date_created: "2026/11/28", description: "", alt_text: "", skip: false, height: -1.0},
 	"10449": {relative_filepath: "public/art/30_whiteboard/conversation_starting.png", title: "Conversation Starting", date_created: "2026/12/02", description: "", alt_text: "", skip: false, height: 80.0},
+	"c0f7a": {relative_filepath: "public/art/26_study_guide_covers/operating_systems_cover.png", title: "Operating Systems Cover", date_created: "2026/12/03", description: "", alt_text: "", skip: false, height: 1.0},
+	"c5443": {relative_filepath: "public/art/26_study_guide_covers/probability.png", title: "Probability", date_created: "2026/12/03", description: "", alt_text: "", skip: false, height: 1.0},
 
 }
 
