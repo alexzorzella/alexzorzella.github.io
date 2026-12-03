@@ -114,7 +114,7 @@ def rglob_cards_into_tsv(source: Path, tsv_path: Path):
             continue
 
         date_created = datetime.fromtimestamp(os.path.getctime(file)).strftime("%Y/%m/%d")
-        height: float = 1.0
+        height: float = -1.0
 
         filename = filepath.stem
         name = filename.replace('_', ' ').title().replace("Of", "of").replace("The", "the")
