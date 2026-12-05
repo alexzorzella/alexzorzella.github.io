@@ -140,6 +140,26 @@
     <a href="gallery.html?q=write_in" style="display: flex; width: 100%; justify-content: center;"><img src="./public/civic_textured.png" style="transform: rotate(-5deg); width: 20%"></a>
 
     <i>&copy 2005-2026 Alex Zorzella | All Rights Reserved</i>
+    <button type="button" id="view-raw-images" aria-pressed="false">View Raw Images</button>
 </main>
 </body>
 </html>
+
+<script>
+    function onSelectArtwork(gallery_link, raw_link) {
+       const view_raw_image = document.getElementById('view-raw-images').getAttribute('aira-pressed') === 'true';
+       window.location.href = view_raw_image ? raw_link : gallery_link;
+    }
+
+    function toggleViewRawImages(e) {
+        let is_pressed = (this.getAttribute('aria-pressed') === 'true')
+        is_pressed = !is_pressed
+        this.setAttribute('aria-pressed', is_pressed);
+        this.textContent = is_pressed ? 'View Artwork In Gallery' : 'View Raw Images'
+
+        console.log(this.getAttribute('aria-pressed'))
+        console.log(this.textContent)
+    }
+
+    document.getElementById('view-raw-images').onclick = toggleViewRawImages
+</script>
