@@ -39,7 +39,7 @@ class ImageElementData:
     def get_back_commentary(self):
         return self.get_front_commentary()
 
-    def render(self, link_to_raw_asset: bool = False, raw_image: bool = False):
+    def render(self, link_to_raw_asset: bool = False, raw_image: bool = False, use_on_select_artwork: bool = False):
         data_search = self.id
         asset_path = self.front.asset_path.as_posix()
 
@@ -50,6 +50,8 @@ class ImageElementData:
         # href = f"{self.linked_page.as_posix()}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
         # href = f"/gallery.html?q={quote(asset_path, safe="~()*!.'")}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
         href = f"/gallery.html?q={self.hash}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
+        on_click = f"onSelectArtwork('/gallery.html?q={self.hash}', '/{asset_path}')"
+        attributes = {"href": href} if not use_on_select_artwork else {"onclick": on_click, "style": "cursor: pointer;"}
 
         if is_double_faced:
             back_image_path = self.back.get_visual()
@@ -59,7 +61,7 @@ class ImageElementData:
 
             children = [create_element(
                 "a",
-                {"href": href},
+                attributes,
                 children=[
                     front_img_child,
                     back_img_child
@@ -68,7 +70,7 @@ class ImageElementData:
         else:
             children = [create_element(
                 "a",
-                {"href": href},
+                attributes,
                 children=[
                     create_element("img", {"src": f"/{front_image_path}", "alt": data_search}, self_closing=True)
                 ]
