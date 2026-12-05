@@ -138,6 +138,7 @@
 
 
     <a href="gallery.html?q=write_in" style="display: flex; width: 100%; justify-content: center;"><img src="./public/civic_textured.png" style="transform: rotate(-5deg); width: 20%"></a>
+    <a style="display: flex; width: 100%; justify-content: center;" onclick="onSelectArtwork('gallery.html?q=write_in', 'https://github.com')"><img src="./public/civic_textured.png" style="transform: rotate(-5deg); width: 20%"></a>
 
     <i>&copy 2005-2026 Alex Zorzella | All Rights Reserved</i>
     <button type="button" id="view-raw-images" aria-pressed="false">View Raw Images</button>
@@ -147,8 +148,9 @@
 
 <script>
     function onSelectArtwork(gallery_link, raw_link) {
-       const view_raw_image = document.getElementById('view-raw-images').getAttribute('aira-pressed') === 'true';
-       window.location.href = view_raw_image ? raw_link : gallery_link;
+       const view_raw_image = document.getElementById('view-raw-images').getAttribute('aria-pressed') === 'true';
+       console.log(view_raw_image)
+       // window.location.href = view_raw_image ? raw_link : gallery_link;
     }
 
     function toggleViewRawImages(e) {
