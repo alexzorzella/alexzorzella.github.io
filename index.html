@@ -140,7 +140,7 @@
     <a href="gallery.html?q=write_in" style="display: inline-block; width: 15em; margin-left: auto; margin-right: auto;"><img src="./public/civic_textured.png" style="transform: rotate(-5deg); width: 100%;"></a>
 
     <i>&copy 2005-2026 Alex Zorzella | All Rights Reserved</i>
-    <button type="button" id="view-raw-images" aria-pressed="false">View Raw Images</button>
+    <button type="button" id="view-raw-images" aria-pressed="false">Images Link to the Gallery</button>
 </main>
 </body>
 </html>
@@ -155,7 +155,7 @@
         let is_pressed = (this.getAttribute('aria-pressed') === 'true')
         is_pressed = !is_pressed
         this.setAttribute('aria-pressed', is_pressed);
-        this.textContent = is_pressed ? 'View Artwork In Gallery' : 'View Raw Images'
+        this.textContent = is_pressed ? 'Images Link to Raw Source' : 'Images Link to the Gallery'
 
         // console.log(this.getAttribute('aria-pressed'))
     }
