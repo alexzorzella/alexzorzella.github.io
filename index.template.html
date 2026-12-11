@@ -26,17 +26,37 @@
         <a href="/guides.html">High Quality Study Guides</a>
         <a target="_blank" href="https://store.steampowered.com/app/3445850/Friday_Night_Knockout/">Friday Night Knockout</a>
         <a target="_blank" href="https://codegnat.itch.io/">itch.io</a>
-        <a href="/panels.html">Panels</a>
         <a href="/cards.html">Metafight Cards</a>
         <a href="/mtg.html">Custom MtG</a>
         <a target="_blank" href="https://github.com/alexzorzella/Jelly-Drift-Second-Gear">Jelly Drift: Second Gear</a>
-        <!-- <a target="_blank" href="https://www.speedrun.com/acid_crest">Speedrun Acid Crest</a> //-->
+        <a target="_blank" href="https://www.speedrun.com/acid_crest">Speedrun Acid Crest</a>
         <a href="/fine_art.html">Fine Art I Like</a>
     </nav>
 
     __TEMPLATE__
 
+    <a href="gallery.html?q=write_in" style="display: inline-block; width: 15em; margin-left: auto; margin-right: auto;"><img src="./public/civic_textured.png" style="transform: rotate(-5deg); width: 100%;"></a>
+
     <i>&copy 2005-2026 Alex Zorzella | All Rights Reserved</i>
+    <button type="button" id="view-raw-images" aria-pressed="false">Images Link to the Gallery</button>
 </main>
 </body>
 </html>
+
+<script>
+    function onSelectArtwork(gallery_link, raw_link) {
+       const view_raw_image = document.getElementById('view-raw-images').getAttribute('aria-pressed') === 'true'
+       window.location.href = view_raw_image ? raw_link : gallery_link
+    }
+
+    function toggleViewRawImages(e) {
+        let is_pressed = (this.getAttribute('aria-pressed') === 'true')
+        is_pressed = !is_pressed
+        this.setAttribute('aria-pressed', is_pressed);
+        this.textContent = is_pressed ? 'Images Link to Raw Source' : 'Images Link to the Gallery'
+
+        // console.log(this.getAttribute('aria-pressed'))
+    }
+
+    document.getElementById('view-raw-images').onclick = toggleViewRawImages
+</script>
