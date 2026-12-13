@@ -43,7 +43,7 @@ function main() {
     const object_height = 2000;
     const aspect_ratio = object_width / object_height;
 
-    visual = createBox(scene, 0x1b93de, null, (aspect_ratio * 2), 2, 0.05, 0, 0, 0);
+    visual = createBox(scene, new THREE.Color(0x1b93de), null, (aspect_ratio * 2), 2, 0.05, 0, 0, 0);
     rotateVisual();
 
     function animate(time) {
