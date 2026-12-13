@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 
-let visual;
+let scene;
+let loader;
 let camera;
 let renderer;
-let scene;
+let visual;
 let cover;
 
 function main() {
     scene = new THREE.Scene();
+    loader = new THREE.TextureLoader();
 
     const canvas_parent = document.getElementById('canvas-parent')
     const width = canvas_parent.clientWidth;
@@ -112,9 +114,8 @@ function onWindowResize(camera, renderer, canvas_parent) {
     renderer.setSize(canvas_parent.clientWidth, canvas_parent.clientHeight);
 }
 
-function updateCover(texture_src) {
-    const loader = new THREE.TextureLoader();
-    const texture = loader.load(texture_src);
+async function updateCover(texture_src) {
+    const texture = await loader.loadAsync(texture_src);
     texture.colorSpace = THREE.SRGBColorSpace;
     cover.material.map = texture;
 }
