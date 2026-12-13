@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { MapControls } from 'three/addons/controls/MapControls.js';
 
 let visual;
 let camera;
