@@ -12,7 +12,7 @@ function main() {
     const width = canvas_parent.clientWidth;
     const height = canvas_parent.clientHeight;
 
-    camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+    camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
 
     scene.background = new THREE.Color(0xffefd5);
 
@@ -35,7 +35,7 @@ function main() {
 
     const initial_camera_x = 0;
     const initial_camera_y = 0;
-    const initial_camera_z = 2;
+    const initial_camera_z = 3;
 
     camera.position.set(initial_camera_x, initial_camera_y, initial_camera_z);
 
@@ -43,7 +43,8 @@ function main() {
     const object_height = 2000;
     const aspect_ratio = object_width / object_height;
 
-    visual = createBox(scene, new THREE.Color(0x1b93de), null, (aspect_ratio * 2), 2, 0.05, 0, 0, 0);
+    visual = createBox(scene, new THREE.Color(0x1b93de), null, (aspect_ratio * 2), 2, 0.005, 0, 0, 0);
+    visual.rotation.set(-15 * (3.14 / 180), 0, 0);
     rotateVisual();
 
     function animate(time) {
