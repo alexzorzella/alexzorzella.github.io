@@ -4,6 +4,7 @@ let visual;
 let camera;
 let renderer;
 let scene;
+let cover;
 
 function main() {
     scene = new THREE.Scene();
@@ -33,15 +34,15 @@ function main() {
 
     window.addEventListener('resize', () => onWindowResize(camera, renderer, canvas_parent));
 
-    camera.position.set(0, 1, 3);
-    camera.rotation.set(-0.25, 0, 0);
+    camera.position.set(0, 0.7, 3);
+    camera.rotation.set(-0.2, 0, 0);
 
     const object_width = 1350;
     const object_height = 2000;
     const aspect_ratio = object_width / object_height;
 
     visual = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, 0.005, 0, 0, 0);
-    createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, 0.005, 0, 0, 0.0001, visual);
+    cover = createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, 0.005, 0, 0, 0.0001, visual);
     visual.rotation.set(-30 * (3.14 / 180), 0, 0);
     rotateVisual();
 
