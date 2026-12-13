@@ -108,8 +108,8 @@ function main() {
 
     window.addEventListener('resize', () => onWindowResize(camera, renderer));
 
-    createObject(scene, null, 'resources/textures/beige_wall.jpg', 14, 8, 1, 0,2, 0)
-    createObject(scene, null, 'resources/textures/dark_wood.jpg', 3, 0.7, 0.8, 0, -1.75, 5.7);
+    createBox(scene, null, 'resources/textures/beige_wall.jpg', 14, 8, 1, 0,2, 0)
+    createBox(scene, null, 'resources/textures/dark_wood.jpg', 3, 0.7, 0.8, 0, -1.75, 5.7);
 
     const url = new URL(window.location.href);
     const initial_query = url.searchParams.get("q");
@@ -145,21 +145,21 @@ function main() {
     // floor.position.set(0, -2, 0)
     // scene.add(floor);
 
-   // const loader = new GLTFLoader();
-   //
-   //  loader.load( '/resources/models/planter.glb', function ( gltf ) {
-   //
-   //    scene.add( gltf.scene );
-   //
-   //    gltf.scene.position.set(0, -1.5, 8.25)
-   //
-   //  }, undefined, function ( error ) {
-   //
-   //    console.error( error );
-   //
-   //  } );
-   //
-   //  createObject(scene, null, 'resources/textures/dark_wood.jpg', 3, 0.7, 0.8, 0, -1.75, 10.7);
+    // const loader = new GLTFLoader();
+    //
+    //  loader.load( '/resources/models/planter.glb', function ( gltf ) {
+    //
+    //    scene.add( gltf.scene );
+    //
+    //    gltf.scene.position.set(0, -1.5, 8.25)
+    //
+    //  }, undefined, function ( error ) {
+    //
+    //    console.error( error );
+    //
+    //  } );
+    //
+    //  createBox(scene, null, 'resources/textures/dark_wood.jpg', 3, 0.7, 0.8, 0, -1.75, 10.7);
 
     function animate(time) {
         controls.update();
@@ -224,11 +224,11 @@ async function createFramedPiece(scene, artwork_reference_id, height, inner_bord
     const frame_height = final_height + inner_border * 2
     const frame_depth = 0.2
 
-    const frame = createObject(scene, new THREE.Color(0xf5eae4), null, frame_width, frame_height, frame_depth, 0, frame_origin_y, frame_origin_z);
-    createObject(scene, null, 'resources/textures/dark_wood.jpg', frame_width + frame_border * 2, frame_border, frame_depth + 0.05, 0, frame_height / 2 + frame_border / 2, 0, frame);
-    createObject(scene, null, 'resources/textures/dark_wood.jpg', frame_width + frame_border * 2, frame_border, frame_depth + 0.05, 0, -(frame_height / 2 + frame_border / 2), 0, frame);
-    createObject(scene, null, 'resources/textures/dark_wood.jpg', frame_border, frame_height, frame_depth + 0.05, -(frame_width / 2 + frame_border / 2), 0, 0, frame);
-    createObject(scene, null, 'resources/textures/dark_wood.jpg', frame_border, frame_height, frame_depth + 0.05, frame_width / 2 + frame_border / 2, 0, 0, frame);
+    const frame = createBox(scene, new THREE.Color(0xf5eae4), null, frame_width, frame_height, frame_depth, 0, frame_origin_y, frame_origin_z);
+    createBox(scene, null, 'resources/textures/dark_wood.jpg', frame_width + frame_border * 2, frame_border, frame_depth + 0.05, 0, frame_height / 2 + frame_border / 2, 0, frame);
+    createBox(scene, null, 'resources/textures/dark_wood.jpg', frame_width + frame_border * 2, frame_border, frame_depth + 0.05, 0, -(frame_height / 2 + frame_border / 2), 0, frame);
+    createBox(scene, null, 'resources/textures/dark_wood.jpg', frame_border, frame_height, frame_depth + 0.05, -(frame_width / 2 + frame_border / 2), 0, 0, frame);
+    createBox(scene, null, 'resources/textures/dark_wood.jpg', frame_border, frame_height, frame_depth + 0.05, frame_width / 2 + frame_border / 2, 0, 0, frame);
 
     frame.add(artwork);
     artwork.position.set(0, 0, frame_depth / 2 + 0.01);
@@ -260,13 +260,13 @@ async function createFramedPiece(scene, artwork_reference_id, height, inner_bord
     info_object.position.set(frame_width / 2 + info_width / 2 + frame_border + 0.25, -(frame_height / 2 + frame_border) + info_height / 2, 0.01);
 
     // const glass_material = new THREE.MeshPhysicalMaterial({ roughness: 0, transmission: 1, thickness: 0 });
-    // const glass = createObject(scene, null, null, frame_width, frame_height, 0.025, 0, 0, 0.1, frame, glass_material);
+    // const glass = createBox(scene, null, null, frame_width, frame_height, 0.025, 0, 0, 0.1, frame, glass_material);
     // glass.material.set(glass_material);
     //
     // frame.add(glass)
 }
 
-function createObject(
+function createBox(
     scene,
     color=null,
     texture_src=null,
