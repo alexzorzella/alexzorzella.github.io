@@ -33,18 +33,16 @@ function main() {
 
     window.addEventListener('resize', () => onWindowResize(camera, renderer, canvas_parent));
 
-    const initial_camera_x = 0;
-    const initial_camera_y = 0;
-    const initial_camera_z = 3;
-
-    camera.position.set(initial_camera_x, initial_camera_y, initial_camera_z);
+    camera.position.set(0, 1, 3);
+    camera.rotation.set(-0.25, 0, 0);
 
     const object_width = 1350;
     const object_height = 2000;
     const aspect_ratio = object_width / object_height;
 
-    visual = createBox(scene, new THREE.Color(0x1b93de), null, (aspect_ratio * 2), 2, 0.005, 0, 0, 0);
-    visual.rotation.set(-15 * (3.14 / 180), 0, 0);
+    visual = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, 0.005, 0, 0, 0);
+    createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, 0.005, 0, 0, 0.0001, visual);
+    visual.rotation.set(-30 * (3.14 / 180), 0, 0);
     rotateVisual();
 
     function animate(time) {
@@ -94,10 +92,14 @@ function createBox(
     return object;
 }
 
+const axis = new THREE.Vector3(0, 1, 0);
+
 function rotateVisual() {
     requestAnimationFrame(rotateVisual);
 
-    visual.rotation.y += 0.01
+    // visual.rotation.y += 0.01
+    // const rotation = visual.rotation.y + 0.01;
+    visual.rotateOnAxis(axis, 0.01);
 
     renderer.render(scene, camera);
 }
