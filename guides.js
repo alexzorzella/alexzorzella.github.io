@@ -112,4 +112,13 @@ function onWindowResize(camera, renderer, canvas_parent) {
     renderer.setSize(canvas_parent.clientWidth, canvas_parent.clientHeight);
 }
 
+function updateCover(texture_src) {
+    const loader = new THREE.TextureLoader();
+    const texture = loader.load(texture_src);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    cover.material.map = texture;
+}
+
+window.updateCover = updateCover;
+
 main();
