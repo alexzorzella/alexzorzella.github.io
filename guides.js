@@ -26,7 +26,7 @@ function main() {
     loader = new THREE.TextureLoader();
 
     texture_paths.forEach((texture_src) => {
-        const texture = loader.loadAsync(texture_src);
+        const texture = loader.load(texture_src);
         texture.colorSpace = THREE.SRGBColorSpace;
 
         const split_path = texture_src.split("/");
@@ -34,8 +34,6 @@ function main() {
 
         texture_cache[key] = texture;
     });
-
-    console.log(texture_cache);
 
     scene = new THREE.Scene();
 
@@ -128,8 +126,6 @@ const axis = new THREE.Vector3(0, 1, 0);
 function rotateVisual() {
     requestAnimationFrame(rotateVisual);
 
-    // visual.rotation.y += 0.01
-    // const rotation = visual.rotation.y + 0.01;
     visual.rotateOnAxis(axis, 0.01);
 
     renderer.render(scene, camera);
@@ -146,18 +142,9 @@ async function updateCover(texture_src) {
     const split_path = texture_src.split("/");
     const key = split_path[split_path.length - 1];
 
-    const texture = texture_cache[key]
+    const texture = texture_cache[key];
 
-    console.log(texture);
-
-    // const texture = texture_cache[key];
-    //
-    // if(texture == null) {
-    //     console.log(`Texture cache doesn't contain ${key}`);
-    //     return;
-    // }
-
-    cover.material.map = texture.texture;
+    cover.material.map = texture;
 }
 
 window.updateCover = updateCover;
