@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import datetime
+import glob
 import itertools
 import os
 from pathlib import Path
@@ -462,6 +463,33 @@ def populate_gallery_file(
 
             print(f"{Fore.GREEN}Wrote data to {Fore.CYAN}{gallery_output_path}{Fore.GREEN}!{Style.RESET_ALL}")
 
+def write_paths_to_js(file_glob: str, read_from: Path, write_to: Path):
+    print(f"{Fore.YELLOW}Writing files found with {Fore.CYAN}{file_glob}{Fore.YELLOW} to {Fore.CYAN}{write_to}{Fore.YELLOW} templated from {Fore.CYAN}{read_from}{Style.RESET_ALL}")
+
+    paths_written = 0
+
+    with open(read_from, "r") as file:
+        template = file.read()
+
+        data = "[\n"
+
+        files = list(filter(os.path.isfile, glob.glob(file_glob, recursive=True)))
+
+        for file in files:
+            data += f"\t\"./{Path(file).as_posix()}\",\n"
+            paths_written += 1
+
+        data += "]"
+
+        template = template.replace("__DATA__", data)
+
+        write_to.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(write_to, "w", encoding='utf-8') as output_file_path:
+            output_file_path.write(template)
+
+    print(f"{Fore.GREEN}Wrote {Fore.CYAN}{paths_written}{Fore.GREEN} path{("s" if paths_written > 1 else "")} to {Fore.CYAN}{write_to}{Style.RESET_ALL}")
+
 if __name__ == "__main__":
     # format_filenames(r".\public\mtg")
     #
@@ -530,38 +558,42 @@ if __name__ == "__main__":
     #
     ######### index.html #########
 
-    create_thumbnails_for_images_recursively("public/art")
+    # create_thumbnails_for_images_recursively("public/art")
+    #
+    # art_info_tsv = Path("./public/artinfo.tsv")
+    # rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
+    #
+    # artwork_image_data: list[ImageElementData] = get_image_element_data(
+    #     tsv_path=art_info_tsv,
+    #     image_root_dir=Path("./public/art/"),
+    #     info_root_dir=Path("./public/art_info/"),
+    #     linked_page_dir="art_pages",
+    #     li_class="tile"
+    # )
+    #
+    # # Individual pages for artworks
+    # populate_individual_pages(
+    #     image_elements=artwork_image_data,
+    #     page_template_path=Path("./artwork_page.template.html"),
+    #     output_dir_path=Path("./art_pages/"),
+    #     raw_image=True
+    # )
+    #
+    # populate_template(
+    #     cards=artwork_image_data,
+    #     output_template_filename="index.template.html",
+    #     output_filename="index.html",
+    #     image_sources_directory_name="public/art",
+    #     ul_class="tilelist",
+    #     order=Order.BY_PATH,
+    #     use_on_select_artwork=True
+    # )
+    #
+    # populate_gallery_file()
 
-    art_info_tsv = Path("./public/artinfo.tsv")
-    rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
+    ######### guides.html #########
 
-    artwork_image_data: list[ImageElementData] = get_image_element_data(
-        tsv_path=art_info_tsv,
-        image_root_dir=Path("./public/art/"),
-        info_root_dir=Path("./public/art_info/"),
-        linked_page_dir="art_pages",
-        li_class="tile"
-    )
-
-    # Individual pages for artworks
-    populate_individual_pages(
-        image_elements=artwork_image_data,
-        page_template_path=Path("./artwork_page.template.html"),
-        output_dir_path=Path("./art_pages/"),
-        raw_image=True
-    )
-
-    populate_template(
-        cards=artwork_image_data,
-        output_template_filename="index.template.html",
-        output_filename="index.html",
-        image_sources_directory_name="public/art",
-        ul_class="tilelist",
-        order=Order.BY_PATH,
-        use_on_select_artwork=True
-    )
-
-    populate_gallery_file()
+    write_paths_to_js(file_glob="./public/guide_covers/*.*", read_from=Path("./guides.template.js"), write_to=Path("./guides.js"))
 
     ######### panels.html #########
 

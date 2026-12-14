@@ -7,9 +7,37 @@ let renderer;
 let visual;
 let cover;
 
+let texture_paths =
+[
+	"./public/guide_covers/economics_cover.png",
+	"./public/guide_covers/math_of_computer_science_cover.jpg",
+	"./public/guide_covers/networking_cover.png",
+	"./public/guide_covers/networking_packed_ii_cover.png",
+	"./public/guide_covers/operating_systems_cover.png",
+	"./public/guide_covers/operating_systems_ii_cover.png",
+	"./public/guide_covers/physics_cover.jpg",
+	"./public/guide_covers/probability.png",
+	"./public/guide_covers/statistics_cover.jpg",
+]
+
+let texture_cache = { };
+
 function main() {
-    scene = new THREE.Scene();
     loader = new THREE.TextureLoader();
+
+    texture_paths.forEach((texture_src) => {
+        const texture = loader.loadAsync(texture_src);
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        const split_path = texture_src.split("/");
+        const key = split_path[split_path.length - 1];
+
+        texture_cache[key] = texture;
+    });
+
+    console.log(texture_cache);
+
+    scene = new THREE.Scene();
 
     const canvas_parent = document.getElementById('canvas-parent')
     const width = canvas_parent.clientWidth;
@@ -115,9 +143,21 @@ function onWindowResize(camera, renderer, canvas_parent) {
 }
 
 async function updateCover(texture_src) {
-    const texture = await loader.loadAsync(texture_src);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    cover.material.map = texture;
+    const split_path = texture_src.split("/");
+    const key = split_path[split_path.length - 1];
+
+    const texture = texture_cache[key]
+
+    console.log(texture);
+
+    // const texture = texture_cache[key];
+    //
+    // if(texture == null) {
+    //     console.log(`Texture cache doesn't contain ${key}`);
+    //     return;
+    // }
+
+    cover.material.map = texture.texture;
 }
 
 window.updateCover = updateCover;
