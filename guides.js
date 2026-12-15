@@ -4,7 +4,7 @@ let scene;
 let loader;
 let camera;
 let renderer;
-let visual;
+let cover_back;
 let cover;
 
 let texture_paths =
@@ -19,6 +19,19 @@ let texture_paths =
 	"./public/guide_covers/probability.png",
 	"./public/guide_covers/statistics_cover.jpg",
 ]
+
+let texture_colors =
+{
+	"economics_cover.png": new THREE.Color(0xd7cbd5),
+	"math_of_computer_science_cover.jpg": new THREE.Color(0xcc353c),
+	"networking_cover.png": new THREE.Color(0xf2e8e3),
+	"networking_packed_ii_cover.png": new THREE.Color(0xffffff),
+	"operating_systems_cover.png": new THREE.Color(0xf7bfb6),
+	"operating_systems_ii_cover.png": new THREE.Color(0xeb877a),
+	"physics_cover.jpg": new THREE.Color(0x010101),
+	"probability.png": new THREE.Color(0xf5f5f5),
+	"statistics_cover.jpg": new THREE.Color(0xabd8eb),
+}
 
 let texture_cache = { };
 
@@ -46,13 +59,8 @@ function main() {
     scene.background = new THREE.Color(0xffefd5);
 
     const dirLight1 = new THREE.DirectionalLight(0xffffff, 1);
-    // const dirLight1 = new THREE.DirectionalLight(0xffffff, 3);
     dirLight1.position.set( 1, 1, 1 );
     scene.add( dirLight1 );
-
-    const dirLight2 = new THREE.DirectionalLight(0xf7c40f, 3);
-    dirLight2.position.set( - 1, - 1, - 1 );
-    // scene.add( dirLight2 );
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 3);
     scene.add( ambientLight );
@@ -71,10 +79,10 @@ function main() {
     const aspect_ratio = object_width / object_height;
 
     const cover_backing_depth = 0.2
-    visual = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, cover_backing_depth, 0, 0, 0);
+    cover_back = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, cover_backing_depth, 0, 0, 0);
     const cover_depth = 0.01
-    cover = createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, cover_depth, 0, 0, (cover_backing_depth / 2) + cover_depth, visual);
-    visual.rotation.set(-30 * (3.14 / 180), 0, 0);
+    cover = createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, cover_depth, 0, 0, (cover_backing_depth / 2) + cover_depth, cover_back);
+    cover_back.rotation.set(-30 * (3.14 / 180), 0, 0);
     rotateVisual();
 
     function animate(time) {
@@ -130,7 +138,7 @@ const axis = new THREE.Vector3(0, 1, 0);
 function rotateVisual() {
     requestAnimationFrame(rotateVisual);
 
-    visual.rotateOnAxis(axis, 0.01);
+    cover_back.rotateOnAxis(axis, 0.01);
 
     renderer.render(scene, camera);
 }
@@ -146,9 +154,10 @@ async function updateCover(texture_src) {
     const split_path = texture_src.split("/");
     const key = split_path[split_path.length - 1];
 
-    const texture = texture_cache[key];
+    console.log(texture_colors[key]);
 
-    cover.material.map = texture;
+    cover_back.material.color = texture_colors[key];
+    cover.material.map = texture_cache[key];
 }
 
 window.updateCover = updateCover;

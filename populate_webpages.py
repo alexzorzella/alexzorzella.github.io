@@ -5,9 +5,11 @@ import datetime
 import glob
 import itertools
 import os
+from gettext import dpgettext
 from pathlib import Path
 
 from hashlib import sha256
+from turtle import done
 
 from PIL import Image
 from multiprocessing import Pool
@@ -464,31 +466,43 @@ def populate_gallery_file(
             print(f"{Fore.GREEN}Wrote data to {Fore.CYAN}{gallery_output_path}{Fore.GREEN}!{Style.RESET_ALL}")
 
 def write_paths_to_js(file_glob: str, read_from: Path, write_to: Path):
-    print(f"{Fore.YELLOW}Writing files found with {Fore.CYAN}{file_glob}{Fore.YELLOW} to {Fore.CYAN}{write_to}{Fore.YELLOW} templated from {Fore.CYAN}{read_from}{Style.RESET_ALL}")
+    print(f"{Fore.YELLOW}Writing filepaths of files globbed using {Fore.CYAN}{file_glob}{Fore.YELLOW} to {Fore.CYAN}{write_to}{Fore.YELLOW} templated from {Fore.CYAN}{read_from}{Style.RESET_ALL}")
 
-    paths_written = 0
+    files_processed = 0
 
     with open(read_from, "r") as file:
         template = file.read()
 
-        data = "[\n"
+        paths = "[\n"
+        colors = "{\n"
 
         files = list(filter(os.path.isfile, glob.glob(file_glob, recursive=True)))
 
         for file in files:
-            data += f"\t\"./{Path(file).as_posix()}\",\n"
-            paths_written += 1
+            paths += f"\t\"./{Path(file).as_posix()}\",\n"
 
-        data += "]"
+            img = Image.open(file)
+            origin_color = img.getpixel((0, 0))
 
-        template = template.replace("__DATA__", data)
+            r, g, b = int(origin_color[0]), int(origin_color[1]), int(origin_color[2])
+            color_code = f"0x{r:02x}{g:02x}{b:02x}"
+
+            colors += f"\t\"{Path(file).name}\": new THREE.Color({color_code}),\n"
+
+            files_processed += 1
+
+        paths += "]"
+        colors += "}"
+
+        template = template.replace("__PATHS__", paths)
+        template = template.replace("__COLORS__", colors)
 
         write_to.parent.mkdir(parents=True, exist_ok=True)
 
         with open(write_to, "w", encoding='utf-8') as output_file_path:
             output_file_path.write(template)
 
-    print(f"{Fore.GREEN}Wrote {Fore.CYAN}{paths_written}{Fore.GREEN} path{("s" if paths_written > 1 else "")} to {Fore.CYAN}{write_to}{Style.RESET_ALL}")
+    print(f"{Fore.GREEN}Wrote {Fore.CYAN}{files_processed}{Fore.GREEN} path{("s" if files_processed > 1 else "")} to {Fore.CYAN}{write_to}{Style.RESET_ALL}")
 
 if __name__ == "__main__":
     # format_filenames(r".\public\mtg")
