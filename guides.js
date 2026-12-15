@@ -45,15 +45,16 @@ function main() {
 
     scene.background = new THREE.Color(0xffefd5);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 3);
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1);
+    // const dirLight1 = new THREE.DirectionalLight(0xffffff, 3);
     dirLight1.position.set( 1, 1, 1 );
     scene.add( dirLight1 );
 
-    const dirLight2 = new THREE.DirectionalLight(0x002288, 3);
+    const dirLight2 = new THREE.DirectionalLight(0xf7c40f, 3);
     dirLight2.position.set( - 1, - 1, - 1 );
-    scene.add( dirLight2 );
+    // scene.add( dirLight2 );
 
-    const ambientLight = new THREE.AmbientLight(0x555555);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 3);
     scene.add( ambientLight );
 
     renderer = new THREE.WebGLRenderer({antialias: true});
@@ -69,8 +70,10 @@ function main() {
     const object_height = 2000;
     const aspect_ratio = object_width / object_height;
 
-    visual = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, 0.005, 0, 0, 0);
-    cover = createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, 0.005, 0, 0, 0.0001, visual);
+    const cover_backing_depth = 0.2
+    visual = createBox(scene, new THREE.Color(0xffffff), null, (aspect_ratio * 2), 2, cover_backing_depth, 0, 0, 0);
+    const cover_depth = 0.01
+    cover = createBox(scene, null, "./public/guide_covers/operating_systems_cover.png", (aspect_ratio * 2), 2, cover_depth, 0, 0, (cover_backing_depth / 2) + cover_depth, visual);
     visual.rotation.set(-30 * (3.14 / 180), 0, 0);
     rotateVisual();
 
@@ -96,7 +99,8 @@ function createBox(
     const geometry = new THREE.BoxGeometry(width, height, depth);
 
     if(material == null) {
-        material = new THREE.MeshBasicMaterial();
+        // material = new THREE.MeshBasicMaterial();
+        material = new THREE.MeshPhongMaterial();
     }
 
     if(color != null) {
