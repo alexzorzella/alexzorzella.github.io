@@ -70,6 +70,8 @@ function main() {
     }
 
     renderer.setAnimationLoop(animate);
+
+    updateCover(texture_paths.find(path => path.includes("operating_systems")));
 }
 
 function createBox(
