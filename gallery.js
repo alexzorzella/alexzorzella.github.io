@@ -103,6 +103,16 @@ const DATA = {
 	"10449": {relative_filepath: "public/art/30_whiteboard/conversation_starting.png", title: "Confirmed: Javascript Okay", date_created: "2026/12/02", description: "", alt_text: "", skip: false, height: 80.0},
 	"c0f7a": {relative_filepath: "public/art/26_study_guide_covers/operating_systems_cover.png", title: "Operating Systems Guide Cover", date_created: "2026/11/22", description: "", alt_text: "", skip: false, height: -1.0},
 	"c5443": {relative_filepath: "public/art/26_study_guide_covers/probability.png", title: "Probability Final Guide Cover", date_created: "2026/12/03", description: "", alt_text: "", skip: false, height: -1.0},
+	"61114": {relative_filepath: "public/art/15_panels/season_of_wheat.png", title: "Season of Wheat", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"c5d76": {relative_filepath: "public/art/15_panels/dinner_with_sabrina.png", title: "Dinner With Sabrina", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"0c662": {relative_filepath: "public/art/15_panels/good_loan.png", title: "Good Loan", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"50998": {relative_filepath: "public/art/15_panels/breakfast.png", title: "Breakfast", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"8eac5": {relative_filepath: "public/art/15_panels/at_the_moment.png", title: "At the Moment", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"ec56c": {relative_filepath: "public/art/15_panels/35_mm.png", title: "35 Mm", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"8d539": {relative_filepath: "public/art/15_panels/dinner_drawing.png", title: "Dinner Drawing", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"f3cee": {relative_filepath: "public/art/15_panels/drive_back.png", title: "Drive Back", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"a1a94": {relative_filepath: "public/art/15_panels/prep.png", title: "Prep", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
+	"5a910": {relative_filepath: "public/art/15_panels/breakfast_on_the_mind.png", title: "Breakfast On the Mind", date_created: "2026/12/27", description: "", alt_text: "", skip: false, height: -1.0},
 
 }
 
