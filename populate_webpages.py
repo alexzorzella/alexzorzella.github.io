@@ -234,6 +234,7 @@ def create_page_for_subdirectory_in_directory(
         output_to_directory: str | None = None,
         thumbnail_dir: str | None = None,
         ul_class: str | None = None,
+        link_to_raw_assets: bool = False,
         # li_class: str | None = None,
         # link_to_dedicated_pages: bool = False
 ):
@@ -257,6 +258,7 @@ def create_page_for_subdirectory_in_directory(
             image_sources_directory_name=image_sources_directory_name,
             ul_class=ul_class,
             thumbnail_dir=thumbnail_dir,
+            link_to_raw_assets=link_to_raw_assets
             # li_class=li_class,
             # link_to_dedicated_pages=link_to_dedicated_pages
         )
@@ -628,7 +630,8 @@ if __name__ == "__main__":
             parent_directory="public/mtg",
             output_template_filename="mtg_cards.template.html",
             output_to_directory="mtg_card_pages",
-            thumbnail_dir="/public/mtg/thumbnails"
+            thumbnail_dir="/public/mtg/thumbnails",
+            link_to_raw_assets=True
         )
 
         # Search page
