@@ -49,7 +49,16 @@ class ImageElementData:
 
         # href = f"{self.linked_page.as_posix()}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
         # href = f"/gallery.html?q={quote(asset_path, safe="~()*!.'")}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
-        href = f"/gallery.html?q={self.hash}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
+        # href = f"/gallery.html?q={self.hash}" if self.linked_page is not None and not link_to_raw_asset else f"/{asset_path}"
+
+        if link_to_raw_asset:
+            href = f"/{asset_path}"
+        else:
+            if self.linked_page is None:
+                href = f"/gallery.html?q={self.hash}"
+            else:
+                href = f"{self.linked_page.as_posix()}"
+
         on_click = f"onSelectArtwork('/gallery.html?q={self.hash}', '/{asset_path}')"
         attributes = {"href": href} if not use_on_select_artwork else {"onclick": on_click, "style": "cursor: pointer;"}
 

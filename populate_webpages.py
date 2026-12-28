@@ -569,7 +569,7 @@ if __name__ == "__main__":
 
         artwork_image_data: list[ImageElementData] = get_image_element_data(
             image_root_dir=Path("./public/metafight/"),
-            linked_page_dir="art_pages",
+            linked_page_dir="metafight",
             li_class="tile"
         )
 
@@ -578,6 +578,7 @@ if __name__ == "__main__":
             output_template_filename="metafight_cards.template.html",
             output_filename="cards.html",
             image_sources_directory_name="public/metafight",
+            link_to_raw_assets=True
         )
 
     if mtg:
