@@ -642,7 +642,6 @@ if __name__ == "__main__":
             link_to_raw_assets=True
         )
 
-
         format_filenames(r".\public\mtg")
 
     if fine_art:
