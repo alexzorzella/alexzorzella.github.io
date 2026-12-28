@@ -570,7 +570,6 @@ if __name__ == "__main__":
         artwork_image_data: list[ImageElementData] = get_image_element_data(
             image_root_dir=Path("./public/metafight/"),
             linked_page_dir="metafight",
-            li_class="tile"
         )
 
         populate_template(
