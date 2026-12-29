@@ -6,6 +6,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "colorama>=0.4.6",
+    "imagedominantcolor>=1.0.1",
+    "numpy>=2.5.5",
     "path>=17.1.1",
+    "pdf2image>=1.17.0",
     "pillow>=12.2.0",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+    "scipy-stubs~=1.18.1",
 ]

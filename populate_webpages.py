@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime
+import glob
 import itertools
 import os
+from gettext import dpgettext
 from pathlib import Path
+
+from hashlib import sha256
+from turtle import done
 
 from PIL import Image
 from multiprocessing import Pool
@@ -14,7 +20,7 @@ from baklava import is_null_or_whitespace
 from format_filenames import format_filenames
 from imageelementdata import ImageElementData
 from order import Order
-from rglob_util import rglob_cards_into_tsv
+from rglob_util import rglob_cards_into_tsv, tsv_to_image_data
 from spring_cleaning import spring_clean
 
 from colorama import Fore, Style
@@ -57,14 +63,16 @@ def get_thumbnail_and_asset_paths(
     return thumbnail_path, asset_path
 
 def populate_template(
-        cards: list[ImageElementData],
+        image_data: list[ImageElementData],
         output_template_filename: str,
         output_filename: str,
         image_sources_directory_name: str,
         order: Order = Order.BY_NAME,
         thumbnail_dir: str | None = None,
         ul_class: str | None = None,
-        glob_recursively: bool = False
+        glob_recursively: bool = False,
+        link_to_raw_assets: bool = False,
+        use_on_select_artwork: bool = False
 ):
     """Creates a populated HTML file given a template, output, and a local directory of images"""
 
@@ -128,7 +136,7 @@ def populate_template(
     final_card_selection: list[ImageElementData] = []
 
     for image_filepath in image_filepaths:
-        card = get_card_by_id(cards=cards, card_id=Path(image_filepath).stem)
+        card = get_card_by_id(cards=image_data, card_id=Path(image_filepath).stem)
 
         if card is not None:
             final_card_selection.append(card)
@@ -146,7 +154,7 @@ def populate_template(
     if order == Order.BY_DATE:
         final_card_selection.reverse()
 
-    render_and_write_to_template(cards=final_card_selection, output_template_path=output_template_path, output_filepath=output_filepath, ul_class=ul_class)
+    render_and_write_to_template(cards=final_card_selection, output_template_path=output_template_path, output_filepath=output_filepath, ul_class=ul_class, link_to_raw_assets=link_to_raw_assets, use_on_select_artwork=use_on_select_artwork)
 
     print(f"{Fore.GREEN}Populated {len(final_card_selection)} {output_template_path.stem} with images from {image_sources_directory_name}{Style.RESET_ALL}")
 
@@ -157,7 +165,10 @@ def render_and_write_to_template(
         cards: list[ImageElementData],
         output_template_path: Path,
         output_filepath: Path,
-        ul_class: str | None = None):
+        ul_class: str | None = None,
+        link_to_raw_assets: bool = False,
+        use_on_select_artwork: bool = False
+):
     ul_class_name = "" if ul_class is None else f' class="{ul_class}"'
 
     code_gen = ""
@@ -165,7 +176,7 @@ def render_and_write_to_template(
     code_gen += f"<ul{ul_class_name}>\n"
 
     for card in cards:
-        code_gen += card.render() + "\n"
+        code_gen += card.render(link_to_raw_asset=link_to_raw_assets, use_on_select_artwork=use_on_select_artwork) + "\n"
 
     code_gen += "</ul>\n"
 
@@ -223,6 +234,7 @@ def create_page_for_subdirectory_in_directory(
         output_to_directory: str | None = None,
         thumbnail_dir: str | None = None,
         ul_class: str | None = None,
+        link_to_raw_assets: bool = False,
         # li_class: str | None = None,
         # link_to_dedicated_pages: bool = False
 ):
@@ -240,12 +252,13 @@ def create_page_for_subdirectory_in_directory(
             output_filename = f"{output_to_directory}/{output_filename}"
 
         populate_template(
-            cards=cards,
+            image_data=cards,
             output_template_filename=output_template_filename,
             output_filename=output_filename,
             image_sources_directory_name=image_sources_directory_name,
             ul_class=ul_class,
             thumbnail_dir=thumbnail_dir,
+            link_to_raw_assets=link_to_raw_assets
             # li_class=li_class,
             # link_to_dedicated_pages=link_to_dedicated_pages
         )
@@ -277,7 +290,10 @@ def get_image_element_data(
     # Find the actual images
     card_stem_to_asset_path: dict[str, Path] = {}
     for file in image_root_dir.rglob("*.png"):
-        assert file.stem not in card_stem_to_asset_path, "Duplicate stem found in mtg_card_search_root_path"
+        if file.stem in card_stem_to_asset_path:
+            print(f"Duplicate stem '{file.absolute()}' found (skipping)")
+            continue
+
         card_stem_to_asset_path[file.stem] = file
 
     # Find the info
@@ -345,6 +361,11 @@ def get_image_element_data(
         article_path = card_stem_to_info.get(stem)
         article_paragraphs = []
 
+        hash = 0
+
+        with open(asset_path, "rb") as image_file:
+            hash = sha256(image_file.read()).hexdigest()[0:5]
+
         if article_path is not None:
             article_paragraphs = article_path.read_text().strip().splitlines()
 
@@ -371,7 +392,8 @@ def get_image_element_data(
             creation_date=datetime.datetime.strptime(created_at_str, "%Y/%m/%d"),
             article_paragraphs=article_paragraphs,
             linked_page=linked_pages[stem],
-            li_class=li_class)
+            li_class=li_class,
+            hash=hash)
 
         image_elements.append(image_element)
 
@@ -416,153 +438,228 @@ def render_and_write_individual_mtg_page(image_element: ImageElementData, card_t
         with open(output_file_path, "w", encoding='utf-8') as output_file_path:
             output_file_path.write(template)
 
+def populate_gallery_file(
+        tsv_path: Path = Path("./public/artinfo.tsv"),
+        gallery_template_path: Path = Path("./gallery.template.js"),
+        gallery_output_path: Path = Path("./gallery.js")):
+
+    file_exists = tsv_path.is_file()
+
+    if not file_exists:
+        print(f"{Fore.RED}{tsv_path} doesn't exist{Style.RESET_ALL}")
+
+    final_data_entries = ""
+
+    print(f"{Fore.GREEN}Converting data in {tsv_path} from tsv to js...{Style.RESET_ALL}")
+
+    image_data = tsv_to_image_data(tsv_path)
+
+    for _, data in image_data.items():
+        final_data_entries += f'\t{data.render_to_js()},\n'
+
+    print(f"{Fore.GREEN}Rendered {Fore.CYAN}{len(image_data.items())}{Fore.GREEN} image data entries as Javascript data entries!{Style.RESET_ALL}")
+
+    with open(gallery_template_path, "r") as file:
+        template = file.read()
+        template = template.replace("__DATA__", final_data_entries)
+
+        with open(gallery_output_path, "w", encoding='utf-8') as output_file_path:
+            output_file_path.write(template)
+
+            print(f"{Fore.GREEN}Wrote data to {Fore.CYAN}{gallery_output_path}{Fore.GREEN}!{Style.RESET_ALL}")
+
+def write_paths_to_js(file_glob: str, read_from: Path, write_to: Path):
+    print(f"{Fore.YELLOW}Writing filepaths of files globbed using {Fore.CYAN}{file_glob}{Fore.YELLOW} to {Fore.CYAN}{write_to}{Fore.YELLOW} templated from {Fore.CYAN}{read_from}{Style.RESET_ALL}")
+
+    files_processed = 0
+
+    with open(read_from, "r") as file:
+        template = file.read()
+
+        paths = "[\n"
+        colors = "{\n"
+
+        files = list(filter(os.path.isfile, glob.glob(file_glob, recursive=True)))
+
+        for file in files:
+            paths += f"\t\"./{Path(file).as_posix()}\",\n"
+
+            img = Image.open(file)
+            origin_color = img.getpixel((0, 0))
+
+            r, g, b = int(origin_color[0]), int(origin_color[1]), int(origin_color[2])
+            color_code = f"0x{r:02x}{g:02x}{b:02x}"
+
+            colors += f"\t\"{Path(file).name}\": new THREE.Color({color_code}),\n"
+
+            files_processed += 1
+
+        paths += "]"
+        colors += "}"
+
+        template = template.replace("__PATHS__", paths)
+        template = template.replace("__COLORS__", colors)
+
+        write_to.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(write_to, "w", encoding='utf-8') as output_file_path:
+            output_file_path.write(template)
+
+    print(f"{Fore.GREEN}Wrote {Fore.CYAN}{files_processed}{Fore.GREEN} path{("s" if files_processed > 1 else "")} to {Fore.CYAN}{write_to}{Style.RESET_ALL}")
+
 if __name__ == "__main__":
-    # format_filenames(r".\public\mtg")
-    #
-    # create_thumbnails_for_images_recursively("public/mtg")
-    # create_thumbnails_for_images_recursively("public/universes_beyond_logos")
-    #
-    # card_info_tsv = Path("./public/cardinfo.tsv")
-    # rglob_cards_into_tsv(source=Path("./public/mtg"), csv_path=card_info_tsv)
-    #
-    # spring_clean("./public/mtg/")
-    #
-    # cards: list[ImageElementData] = get_image_element_data(
-    #     tsv_path=card_info_tsv,
-    #     image_root_dir=Path("./public/mtg/"),
-    #     linked_page_dir="dedicated_mtg_cards",
-    #     info_root_dir=Path("./public/mtg_card_info/")
-    # )
-    #
-    # collections: list[ImageElementData] = get_image_element_data(
-    #     tsv_path=card_info_tsv,
-    #     image_root_dir=Path("./public/universes_beyond_logos/"),
-    #     linked_page_dir="mtg_card_pages",
-    #     info_root_dir=Path("./public/mtg_card_info/"),
-    #     li_class="real-size-tile"
-    # )
-    #
-    # # Individual pages
-    # populate_individual_pages(
-    #     image_elements=cards,
-    #     page_template_path=Path("./mtg_card_page.template.html"),
-    #     output_dir_path=Path("./dedicated_mtg_cards/")
-    # )
-    #
-    # # Main grid
-    # populate_template(
-    #     cards=collections,
-    #     output_template_filename="mtg.template.html",
-    #     output_filename="mtg.html",
-    #     image_sources_directory_name="public/universes_beyond_logos",
-    #     ul_class="tilelist"
-    # )
-    #
-    # # Subpages
-    # create_page_for_subdirectory_in_directory(
-    #     cards = cards,
-    #     parent_directory="public/mtg",
-    #     output_template_filename="mtg_cards.template.html",
-    #     output_to_directory="mtg_card_pages",
-    #     thumbnail_dir="/public/mtg/thumbnails"
-    # )
-    #
-    # # Search page
-    # populate_template(
-    #     cards=cards,
-    #     output_template_filename="mtg_search.template.html",
-    #     output_filename="mtg_search.html",
-    #     image_sources_directory_name="public/mtg",
-    #     glob_recursively=True,
-    #     order=Order.BY_DATE
-    # )
-    #
-    #
-    # format_filenames(r".\public\mtg")
-    #
-    # create_thumbnails_for_images_recursively("public/art")
-    #
-    art_info_tsv = Path("./public/artinfo.tsv")
-    # rglob_cards_into_tsv(source=Path("./public/art"), csv_path=art_info_tsv)
-    #
-    artwork_image_data: list[ImageElementData] = get_image_element_data(
-        tsv_path=art_info_tsv,
-        image_root_dir=Path("./public/art/"),
-        info_root_dir=Path("./public/art_info/"),
-        linked_page_dir="art_pages",
-        li_class="tile"
-    )
-    #
-    # # Individual pages for artworks
-    # populate_individual_pages(
-    #     image_elements=artwork_image_data,
-    #     page_template_path=Path("./artwork_page.template.html"),
-    #     output_dir_path=Path("./art_pages/"),
-    #     raw_image=True
-    # )
-    #
-    populate_template(
-        cards=artwork_image_data,
-        output_template_filename="index.template.html",
-        output_filename="index.html",
-        image_sources_directory_name="public/art",
-        ul_class="tilelist",
-        order=Order.BY_PATH
-    )
+    parser = argparse.ArgumentParser()
 
-    # create_thumbnails_for_images_recursively("public/fine_art_i_like")
+    parser.add_argument("-a", "--all", default=False, action='store_true', help="Populates all pages")
+    parser.add_argument("-i", "--index", default=False, action='store_true', help="Populates the index page")
+    parser.add_argument("-g", "--guides", default=False, action='store_true', help="Populates the guides page")
+    parser.add_argument("-m", "--metafight", default=False, action='store_true', help="Populates the Metafight page")
+    parser.add_argument("-f", "--fine-art", default=False, action='store_true', help="Populates the fine art page")
+    parser.add_argument("-t", "--mtg", default=False, action='store_true', help="Populates the mtg page")
 
-    # create_thumbnails_for_images_recursively("public/metafight")
+    args = parser.parse_args()
 
-    # populate_template(
-    #     output_template_filename="index.template.html",
-    #     output_filename="index.html",
-    #     image_sources_directory_name="public/art",
-    #     li_class="tile",
-    #     ul_class="tilelist",
-    # )
+    if args.all:
+        index, guides, metafight, fine_art, mtg = True, True, True, True, True
+    else:
+        index = args.index
+        guides = args.guides
+        metafight = args.metafight
+        fine_art = args.fine_art
+        mtg = args.mtg
 
-    # populate_template(
-    #     output_template_filename="fine_art.template.html",
-    #     output_filename="fine_art.html",
-    #     image_sources_directory_name="public/fine_art_i_like",
-    #     li_class="tile",
-    #     ul_class="tilelist",
-    # )
+    if index:
+        create_thumbnails_for_images_recursively("public/art")
 
-    # populate_template(
-    #     output_template_filename="metafight_cards.template.html",
-    #     output_filename="cards.html",
-    #     image_sources_directory_name="public/metafight",
-    # )
+        art_info_tsv = Path("./public/artinfo.tsv")
+        rglob_cards_into_tsv(source=Path("./public/art"), tsv_path=art_info_tsv)
 
-    # format_filenames(r".\public\panels")
-    # create_thumbnails_for_images_recursively("public/panels")
-    # panel_info_tsv = Path("./public/panel_info.tsv")
-    # rglob_cards_into_tsv(source=Path("./public/panels"), csv_path=panel_info_tsv)
-    # spring_clean("./public/panels")
-    #
-    # panel_image_data: list[ImageElementData] = get_image_element_data(
-    #     tsv_path=panel_info_tsv,
-    #     image_root_dir=Path("./public/panels/"),
-    #     info_root_dir=Path("./public/panel_info/"),
-    #     linked_page_dir="panel_pages",
-    #     li_class="tile"
-    # )
-    #
-    # # Individual pages for artworks
-    # populate_individual_pages(
-    #     image_elements=panel_image_data,
-    #     page_template_path=Path("./artwork_page.template.html"),
-    #     output_dir_path=Path("./panel_pages/"),
-    #     raw_image=True
-    # )
-    #
-    # populate_template(
-    #     cards=panel_image_data,
-    #     output_template_filename="panels.template.html",
-    #     output_filename="panels.html",
-    #     image_sources_directory_name="public/panels",
-    #     ul_class="tilelist",
-    #     order=Order.BY_PATH
-    # )
+        artwork_image_data: list[ImageElementData] = get_image_element_data(
+            tsv_path=art_info_tsv,
+            image_root_dir=Path("./public/art/"),
+            info_root_dir=Path("./public/art_info/"),
+            linked_page_dir="art_pages",
+            li_class="tile"
+        )
+
+        # Individual pages for artworks
+        populate_individual_pages(
+            image_elements=artwork_image_data,
+            page_template_path=Path("./artwork_page.template.html"),
+            output_dir_path=Path("./art_pages/"),
+            raw_image=True
+        )
+
+        populate_template(
+            image_data=artwork_image_data,
+            output_template_filename="index.template.html",
+            output_filename="index.html",
+            image_sources_directory_name="public/art",
+            ul_class="tilelist",
+            order=Order.BY_PATH,
+            use_on_select_artwork=True
+        )
+
+        populate_gallery_file()
+
+    if guides:
+        write_paths_to_js(file_glob="./public/guide_covers/*.*", read_from=Path("./guides.template.js"), write_to=Path("./guides.js"))
+
+
+    if metafight:
+        create_thumbnails_for_images_recursively("public/metafight")
+
+        artwork_image_data: list[ImageElementData] = get_image_element_data(
+            image_root_dir=Path("./public/metafight/"),
+            linked_page_dir="metafight",
+        )
+
+        populate_template(
+            image_data=artwork_image_data,
+            output_template_filename="metafight_cards.template.html",
+            output_filename="cards.html",
+            image_sources_directory_name="public/metafight",
+            link_to_raw_assets=True
+        )
+
+    if mtg:
+        format_filenames(r".\public\mtg")
+
+        create_thumbnails_for_images_recursively("public/mtg")
+        create_thumbnails_for_images_recursively("public/universes_beyond_logos")
+
+        card_info_tsv = Path("./public/cardinfo.tsv")
+        rglob_cards_into_tsv(source=Path("./public/mtg"), tsv_path=card_info_tsv)
+
+        spring_clean("./public/mtg/")
+
+        cards: list[ImageElementData] = get_image_element_data(
+            tsv_path=card_info_tsv,
+            image_root_dir=Path("./public/mtg/"),
+            linked_page_dir="dedicated_mtg_cards",
+            info_root_dir=Path("./public/mtg_card_info/")
+        )
+
+        collections: list[ImageElementData] = get_image_element_data(
+            tsv_path=card_info_tsv,
+            image_root_dir=Path("./public/universes_beyond_logos/"),
+            linked_page_dir="mtg_card_pages",
+            info_root_dir=Path("./public/mtg_card_info/"),
+            li_class="real-size-tile"
+        )
+
+        # Individual pages
+        populate_individual_pages(
+            image_elements=cards,
+            page_template_path=Path("./mtg_card_page.template.html"),
+            output_dir_path=Path("./dedicated_mtg_cards/")
+        )
+
+        # Main grid
+        populate_template(
+            image_data=collections,
+            output_template_filename="mtg.template.html",
+            output_filename="mtg.html",
+            image_sources_directory_name="public/universes_beyond_logos",
+            ul_class="tilelist"
+        )
+
+        # Subpages
+        create_page_for_subdirectory_in_directory(
+            cards = cards,
+            parent_directory="public/mtg",
+            output_template_filename="mtg_cards.template.html",
+            output_to_directory="mtg_card_pages",
+            thumbnail_dir="/public/mtg/thumbnails",
+            link_to_raw_assets=True
+        )
+
+        # Search page
+        populate_template(
+            image_data=cards,
+            output_template_filename="mtg_search.template.html",
+            output_filename="mtg_search.html",
+            image_sources_directory_name="public/mtg",
+            glob_recursively=True,
+            order=Order.BY_DATE,
+            link_to_raw_assets=True
+        )
+
+        format_filenames(r".\public\mtg")
+
+    if fine_art:
+        create_thumbnails_for_images_recursively("public/fine_art_i_like")
+
+        artwork_image_data: list[ImageElementData] = get_image_element_data(
+            image_root_dir=Path("./public/fine_art_i_like/"),
+            linked_page_dir="art_pages",
+            li_class="tile"
+        )
+
+        populate_template(
+            image_data=artwork_image_data,
+            output_template_filename="fine_art.template.html",
+            output_filename="fine_art.html",
+            image_sources_directory_name="public/fine_art_i_like",
+            ul_class="tilelist",
+        )
